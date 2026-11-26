@@ -1,0 +1,40 @@
+[build]
+  publish = "."
+
+# Los archivos de tizada que la app sube se guardan en Supabase Storage (bucket "archivos")
+# y se siguen abriendo con la misma dirección que usaba el artifact: /_blob/<id>
+[[redirects]]
+  from = "/_blob/*"
+  to = "https://geepozyiqpodbbqkmcbv.supabase.co/storage/v1/object/public/archivos/:splat"
+  status = 200
+  force = true
+
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/platform.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/config.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/manifest.webmanifest"
+  [headers.values]
+    Content-Type = "application/manifest+json"
