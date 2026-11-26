@@ -1,7 +1,7 @@
 /* Service worker · Producción JAMACHI
    Para publicar una versión nueva: subí el número de VERSION (ej. 1.0.1).
    Al detectar el cambio, la app muestra «Hay una versión nueva · Tocá para actualizar». */
-const VERSION = "1.0.0";
+const VERSION = "1.0.1";
 const CACHE = "jamachi-" + VERSION;
 const CORE = ["./", "index.html", "platform.js", "config.js", "manifest.webmanifest",
   "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "icons/favicon-32.png"];

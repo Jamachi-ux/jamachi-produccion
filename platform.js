@@ -74,9 +74,9 @@ const css = `
   .bbar{bottom:var(--nlf)!important;padding-bottom:6px!important;border-bottom:1px solid var(--line,#E3E6EB)}
   body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(var(--nlf) + env(safe-area-inset-bottom,0px));background:#fff;z-index:33;pointer-events:none}
   .bbar{margin-bottom:env(safe-area-inset-bottom,0px)}
-  main{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))!important}
-  .toast{bottom:calc(130px + env(safe-area-inset-bottom,0px))!important}
-  .avtoast{bottom:calc(130px + env(safe-area-inset-bottom,0px))!important}
+  main{padding-bottom:calc(var(--nlf) + 110px + env(safe-area-inset-bottom,0px))!important}
+  .toast{bottom:calc(var(--nlf) + 84px + env(safe-area-inset-bottom,0px))!important}
+  .avtoast{bottom:calc(var(--nlf) + 84px + env(safe-area-inset-bottom,0px))!important}
 }
 `;
 const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
@@ -333,6 +333,15 @@ if("serviceWorker" in navigator && location.protocol === "https:"){
     setInterval(buscarVersion, 10 * 60 * 1000);
   }).catch(() => {});
 }
+
+/* ---------- celular: la barra de abajo siempre por encima de la barra de Netlify ---------- */
+function ajustarNetlify(){
+  let h = 46; // margen mínimo para el cartel «Powered by Netlify»
+  const f = document.getElementById("nl-hud-frame") || document.querySelector('iframe[id^="nl-"],[id^="netlify-"]');
+  if(f){ const r = f.getBoundingClientRect(); if(r.height > 0 && r.top < innerHeight) h = Math.max(h, Math.round(innerHeight - r.top) + 8); }
+  const v = h + "px"; if(document.documentElement.style.getPropertyValue("--nlf") !== v) document.documentElement.style.setProperty("--nlf", v);
+}
+setInterval(ajustarNetlify, 1000); window.addEventListener("resize", ajustarNetlify); setTimeout(ajustarNetlify, 300);
 
 /* ---------- inicio ---------- */
 async function iniciar(){
