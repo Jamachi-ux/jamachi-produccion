@@ -501,6 +501,7 @@ table.prl tr.prgrp td{background:var(--sunk);font-weight:700;text-align:left;fon
 .su .mes b{min-width:150px;text-align:center;font-weight:600}
 .su .mes button{border:0;background:none;width:32px;height:32px;border-radius:9px;font-size:18px;cursor:pointer;color:var(--fg)}
 .su .mes button:hover{background:var(--sunk)}
+.su .mes select{border:0;background:var(--surface);color:var(--fg);font:inherit;font-weight:600;font-size:15px;padding:6px 4px;border-radius:9px;cursor:pointer}.su .mes select:hover{background:var(--sunk)}
 .su h1{font-size:26px;letter-spacing:-.025em;margin:0;text-wrap:balance}
 .su .lbl{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
 .su .note{font-size:12.5px;color:var(--muted)}
@@ -3060,8 +3061,12 @@ function borrarVale(v){ SU.vales=SU.vales.filter(x=>x!==v); wq("vale/"+v.id,()=>
 /* ---------- vistas ---------- */
 function view(t){ SU.tab=t; init();
   if(!(SU.ready.c&&SU.ready.l&&SU.ready.v)) return '<div class="su"><div class="empty">Cargando colaboradores…</div></div>';
-  const head='<div class="row between" style="margin-bottom:6px"><div class="mes"><button type="button" data-sumes="-1" aria-label="Mes anterior">‹</button><b>'+esc(mesLbl(SU.mes))+'</b><button type="button" data-sumes="1" aria-label="Mes siguiente">›</button></div></div>';
+  const head='<div class="row between" style="margin-bottom:6px"><div class="mes"><button type="button" data-sumes="-1" aria-label="Mes anterior">‹</button>'+selMes()+'<button type="button" data-sumes="1" aria-label="Mes siguiente">›</button></div></div>';
   return '<div class="su">'+(t==="col"?"":head)+({liq:vLiq,vales:vVales,col:vCol,res:vRes,agui:vAgui}[t]||vLiq)()+'</div>'; }
+function selMes(){ const [y,m]=SU.mes.split("-").map(Number), hoy=new Date().getFullYear(); const ys=[]; for(let a=Math.min(2024,y);a<=Math.max(hoy+1,y);a++) ys.push(a);
+  return '<select data-susel="m" aria-label="Mes">'+MESES.map((n,i)=>'<option value="'+(i+1)+'"'+(i+1===m?' selected':'')+'>'+n.replace(/^./,c=>c.toUpperCase())+'</option>').join("")+'</select><select data-susel="y" aria-label="Año">'+ys.map(a=>'<option value="'+a+'"'+(a===y?' selected':'')+'>'+a+'</option>').join("")+'</select>'; }
+document.addEventListener("change",e=>{ const t=e.target; if(!t||!t.dataset||!t.dataset.susel) return; const [y,m]=SU.mes.split("-").map(Number); const v=+t.value;
+  SU.mes=t.dataset.susel==="m"?y+"-"+String(v).padStart(2,"0"):v+"-"+String(m).padStart(2,"0"); render(); });
 function chipsSector(todos){ const base=todos?SU.col:activos(); const ss=SECTORES.filter(s=>base.some(c=>c.sector===s)); return '<div class="chips">'+['<button type="button" data-susec="" aria-pressed="'+(!SU.sector)+'">Todos</button>'].concat(ss.map(s=>'<button type="button" data-susec="'+esc(s)+'" aria-pressed="'+(SU.sector===s)+'">'+esc(s)+'</button>')).join("")+'</div>'; }
 const secIdx=x=>{ const i=SECTORES.indexOf(x); return i<0?99:i; };
 const verSec=c=>!SU.sector||c.sector===SU.sector;
