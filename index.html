@@ -3202,10 +3202,10 @@ async function comprobante(c){ if(!dl){ toast("La descarga no está disponible e
   const sec=t=>{ lab(t,M,y); y+=4; };
   const row=(l,det,v,b)=>{ doc.setFont("helvetica",b?"bold":"normal"); doc.setFontSize(9.5); doc.text(sz(l),M,y+3.8); if(det){ const w=doc.getTextWidth(sz(l)); doc.setFontSize(8); doc.setTextColor(120); doc.text(sz(det),M+w+2,y+3.8); doc.setTextColor(0); doc.setFontSize(9.5); } doc.text(sz(v),X2,y+3.8,{align:"right"}); if(b){ doc.setLineWidth(.4); doc.setDrawColor(17); } else { doc.setLineWidth(.2); doc.setDrawColor(225); } doc.line(M,y+5.4,X2,y+5.4); y+=5.8; };
   sec("Haberes");
-  if(c.modalidad==="fijo") row("Sueldo mensual","",fmtP(k.base)); else { row("Días hábiles trabajados",k.dh?k.dh+" x "+fmtP(k.dia):"",fmtP(k.dh*k.dia)); row("Sábados trabajados",k.sb?k.sb+" x "+fmtP(k.sab):"",fmtP(k.sb*k.sab)); }
+  if(c.modalidad==="fijo") row("Sueldo mensual","",fmtP(k.base)); else { row("Días hábiles trabajados",k.dh?String(k.dh):"",fmtP(k.dh*k.dia)); row("Sábados trabajados",k.sb?String(k.sb):"",fmtP(k.sb*k.sab)); }
   row("Presentismo",k.presAuto?(k.ok?"cumplió":"no cumplió (pierde "+fmtP(k.presAuto)+")"):"no corresponde",fmtP(k.pres));
   row("Premio de presentismo del sector",k.premOff?"quitado este mes":(participa(c)?"":"no participa"),fmtP(k.ad.presAcum));
-  const xq=(q,v,d)=>(num(q)||0)?fmtN(num(q),d||0)+" x "+fmtP(v):"";
+  const xq=(q,v,d)=>(num(q)||0)?fmtN(num(q),d||0):"";
   row("Feriados trabajados",xq(L.feriados,k.fer),fmtP(k.ad.feriados)); row("Domingos trabajados",xq(L.domingos,k.dom),fmtP(k.ad.domingos)); row("Horas extra",xq(L.hsExtra,k.hora,1),fmtP(k.ad.extras));
   row("Objetivo","",fmtP(k.ad.objetivo)); row("Aguinaldo","",fmtP(k.ad.aguinaldo)); row(L.otrosTxt||"Otros adicionales","",fmtP(k.ad.otros));
   row("Total haberes","",fmtP(k.bruto),1); y+=5;
@@ -3213,7 +3213,7 @@ async function comprobante(c){ if(!dl){ toast("La descarga no está disponible e
   const vs=valesDe(c.id); if(vs.length) for(const v of vs) ds.push(["Vale "+fmtD(v.fecha),v.medio==="transferencia"?"transferencia":"efectivo",num(v.monto)||0]); else ds.push(["Vales","sin vales en el mes",0]);
   sec("Descuentos"); for(const d of ds) row(d[0],d[1],d[2]?"- "+fmtP(d[2]):fmtP(0)); row("Total descuentos","",(k.desc+k.vales)?"- "+fmtP(k.desc+k.vales):fmtP(0),1); y+=5;
   doc.setFillColor(17,17,17); doc.roundedRect(M,y,X2-M,32,4,4,"F"); doc.setTextColor(190); doc.setFontSize(7); doc.setCharSpace(.6); doc.text("NETO A COBRAR",M+8,y+8); doc.setCharSpace(0); doc.setTextColor(255); doc.setFont("helvetica","bold"); doc.setFontSize(24); doc.text(sz(fmtP(k.neto)),M+8,y+19); doc.setFont("helvetica","normal"); doc.setFontSize(8.5); doc.setTextColor(200); doc.text(sz("Son pesos "+letras(k.neto)),M+8,y+26);
-  const fp=k.pagos.length?k.pagos.map(p=>(p.quincena?p.quincena+"a quincena: ":"")+medTxt(p)).join(" / "):"Pendiente de pago"; doc.text("Forma de pago",X2-8,y+19,{align:"right"}); doc.setTextColor(255); doc.setFont("helvetica","bold"); doc.text(sz(doc.splitTextToSize(sz(fp+(c.alias&&k.pagos.some(p=>(p.partes||[]).some(x=>x.medio==="transferencia"))?" (alias "+c.alias+")":"")),80)[0]),X2-8,y+25,{align:"right"}); doc.setTextColor(0); y+=32;
+  doc.setTextColor(0); y+=32;
   let yf=Math.min(Math.max(y+14,262),272); doc.setLineWidth(.3); doc.setDrawColor(60); doc.line(M+12,yf,M+72,yf); doc.line(X2-72,yf,X2-12,yf); doc.setFont("helvetica","normal"); doc.setFontSize(9); doc.text("Firma del colaborador - aclaración",M+42,yf+5,{align:"center"}); doc.text("Por "+EMP.nom,X2-42,yf+5,{align:"center"});
   doc.setFontSize(7.5); doc.setTextColor(140); doc.text(sz("Recibo interno de pago de "+EMP.nom+" - "+EMP.dir+" - CUIT "+EMP.cuit),W/2,Math.min(Math.max(yf+18,280),288),{align:"center"}); doc.setTextColor(0);
   try{ await dl.save({filename:"Recibo de sueldo "+mesLbl(SU.mes)+" - "+(c.completo||c.nombre)+".pdf",data:doc.output("blob")}); }catch(e){ if(!(e&&e.code==="declined")) toast("No se pudo descargar",true); } }
